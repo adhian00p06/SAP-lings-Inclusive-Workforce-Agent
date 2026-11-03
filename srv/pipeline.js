@@ -9,7 +9,7 @@
  */
 const cds = require('@sap/cds')
 const { buildPassport } = require('./agents/skills-discovery')
-const { scoreApplication } = require('./agents/inclusive-matching')
+const { scoreApplication, bestOtherJob } = require('./agents/inclusive-matching')
 const { buildPathway, completeStep } = require('./agents/learning-pathway')
 const { getSettings } = require('./lib/settings')
 const bus = require('./lib/bus')
@@ -23,6 +23,9 @@ async function processApplication(applicationID) {
   await buildPassport(app.candidate_ID, settings, applicationID)
   await scoreApplication(applicationID, settings)
   await buildPathway(applicationID, settings)
+  const better = await bestOtherJob(applicationID, settings)
+  if (better)
+    await bus.emit('Inclusive Matching', 'better.fit.found', applicationID, `Same skills score ${better.score}/100 for ${better.title} vs ${better.appliedScore}/100 for the job applied for – suggested to the candidate`)
 }
 
 /** Re-score every application a candidate has, and tell them if they crossed the line. */

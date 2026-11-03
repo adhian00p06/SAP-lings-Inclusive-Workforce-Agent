@@ -17,3 +17,4 @@
 .thRaw { white-space: pre-wrap; color: var(--sapContent_LabelColor); }
 .thChip { margin: 0 .5rem .5rem 0; }
 .thSectionNote { color: var(--sapContent_LabelColor); margin-bottom: .75rem; display: block; }
+.thBetter { border-left: 0.35rem solid var(--sapPositiveColor, #188918); background: var(--sapSuccessBackground, #F5FAE5); }

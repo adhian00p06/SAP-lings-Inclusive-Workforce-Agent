@@ -99,4 +99,29 @@ async function scoreApplication(applicationID, settings) {
   return { previous: app.matchScore, score: result.score, alias }
 }
 
-module.exports = { scoreApplication, fairnessReceipt, aliasFor, VARIANTS }
+/**
+ * BETTER-FIT SUGGESTION – same Talent Passport, scored against every other open job.
+ * Suggested only when the applied job is below the shortlist mark AND another job
+ * clears it, so the candidate is pointed to a role they already qualify for.
+ */
+async function bestOtherJob(applicationID, settings) {
+  const app = await SELECT.one.from(`${NS}.Applications`).where({ ID: applicationID })
+  if (!app) return null
+  const threshold = Number(settings.shortlistThreshold ?? 70)
+  if ((app.matchScore ?? 0) >= threshold) return null
+  const passport = await SELECT.from(`${NS}.PassportSkills`).where({ candidate_ID: app.candidate_ID })
+  const familyOf = Object.fromEntries((await loadTaxonomy()).map((t) => [t.skill, t.family]))
+  const jobs = await SELECT.from(`${NS}.Jobs`).columns('ID', 'title').where({ ID: { '!=': app.job_ID } })
+  let best = null
+  for (const j of jobs) {
+    const jobSkills = await SELECT.from(`${NS}.JobSkills`).where({ job_ID: j.ID })
+    if (!jobSkills.length) continue
+    const r = match(jobSkills, passport, familyOf, settings)
+    if (!best || r.score > best.score) best = { jobID: j.ID, title: j.title, score: r.score, mustHaveCoverage: r.mustHaveCoverage, explanation: r.explanation }
+  }
+  if (!best || best.score < threshold || best.score <= app.matchScore) return null
+  const existing = await SELECT.one.from(`${NS}.Applications`).columns('ID').where({ candidate_ID: app.candidate_ID, job_ID: best.jobID })
+  return { ...best, appliedScore: app.matchScore, alreadyAppliedID: existing ? existing.ID : null }
+}
+
+module.exports = { scoreApplication, fairnessReceipt, aliasFor, VARIANTS, bestOtherJob }

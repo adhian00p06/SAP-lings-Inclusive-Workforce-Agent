@@ -72,6 +72,12 @@ service IntakeService @(path: '/intake', impl: 'srv/intake-service.js') {
     // ② learning path
     pathwayHeadline    : String;
     pathway            : many StepItem;
+    // ③ better fit: same skills, another open job they already qualify for
+    betterJobID        : UUID;
+    betterJobTitle     : String;
+    betterJobScore     : Integer;
+    betterJobReason    : String;
+    betterJobAppliedID : UUID;
     // cross-cutting
     notifications      : many String;
     events             : many EventItem;
@@ -93,6 +99,8 @@ service IntakeService @(path: '/intake', impl: 'srv/intake-service.js') {
                              resumeText : LargeString) returns Journey;
 
   function getJourney(applicationID : UUID)                    returns Journey;
+  // apply the same CV to the better-fit job (no re-typing)
+  action   applyToJob(applicationID : UUID, jobID : UUID)      returns Journey;
   // candidate finished a course → passport, scores and plan update
   action   completeStep(stepID : UUID)                         returns Journey;
 

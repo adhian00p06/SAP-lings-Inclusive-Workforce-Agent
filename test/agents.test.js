@@ -77,3 +77,20 @@ test('recruiters cannot reach the control centre; leaders cannot reach raw data'
   await assert.rejects(GET('/control/readiness()', as('recruiter')), /403/)
   await assert.rejects(GET('/admin/Candidates', as('leader')), /403/)
 })
+
+test('③ better fit: same skills suggest a job they already qualify for, one click to apply', async () => {
+  const jobs = (await GET('/intake/OpenJobs')).data.value
+  const id = (t) => jobs.find((j) => j.title === t).ID
+  const cv = 'Self-taught developer. Core contributor to an open-source SAP CAP plugin since 2022: wrote CDS models, Node.js handlers and OData services deployed on SAP BTP Cloud Foundry. Built a Fiori elements (SAPUI5) app with SAP HANA Cloud. Comfortable with JavaScript, TypeScript, Git and REST APIs.'
+  const { data: j } = await POST('/intake/submitApplication', { fullName: 'Test Person', jobID: id('Full-Stack Developer'), resumeText: cv })
+  assert.ok(j.matchScore < j.shortlistThreshold)
+  assert.strictEqual(j.betterJobTitle, 'SAP BTP Developer')
+  assert.ok(j.betterJobScore >= j.shortlistThreshold && j.betterJobScore > j.matchScore)
+  assert.ok(j.events.some((e) => e.event === 'better.fit.found'))
+  const { data: k } = await POST('/intake/applyToJob', { applicationID: j.applicationID, jobID: j.betterJobID })
+  assert.strictEqual(k.jobTitle, 'SAP BTP Developer')
+  assert.strictEqual(k.matchScore, j.betterJobScore)
+  assert.strictEqual(k.betterJobID, null) // already shortlisted there, nothing better to suggest
+  const { data: again } = await POST('/intake/applyToJob', { applicationID: j.applicationID, jobID: j.betterJobID })
+  assert.strictEqual(again.applicationID, k.applicationID) // no duplicate application
+})

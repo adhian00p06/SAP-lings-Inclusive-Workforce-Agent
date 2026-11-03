@@ -57,7 +57,8 @@ sap.ui.define(['sap/ui/core/mvc/Controller', 'sap/ui/model/json/JSONModel', 'sap
     'application.scored': 'Scored on skills only, fairness checked',
     'pathway.created': 'Learning plan created',
     'skill.verified': 'New skill verified',
-    'candidate.notified': 'Candidate notified'
+    'candidate.notified': 'Candidate notified',
+    'better.fit.found': 'Better-fit job found for the same skills'
   }
 
   const highlight = (t) => (t || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\[([A-Z /()]+)\]/g, '<strong>[$1]</strong>')
@@ -132,6 +133,11 @@ sap.ui.define(['sap/ui/core/mvc/Controller', 'sap/ui/model/json/JSONModel', 'sap
         d.tilePlanFooter = `${todo.length} course${todo.length === 1 ? '' : 's'} to shortlist`
       }
       d.pathwayState = d.matchScore >= t ? 'Success' : /shortlisted\.$/.test(d.pathwayHeadline) ? 'Information' : 'Warning'
+      if (d.betterJobID) {
+        d.betterTitle = `You're more suited for ${d.betterJobTitle}`
+        d.betterSub = `With the same skills you score ${d.betterJobScore}/100 there, above the shortlist mark, compared with ${d.matchScore}/100 for ${d.jobTitle}.`
+        d.betterButton = d.betterJobAppliedID ? `View my ${d.betterJobTitle} application` : `Apply for ${d.betterJobTitle} instead`
+      }
       d.latestNotification = d.notifications[0] || ''
       d.events.forEach((e) => {
         const a = AGENT[e.agent] || [e.agent, 'sap-icon://message-information']
@@ -165,6 +171,21 @@ sap.ui.define(['sap/ui/core/mvc/Controller', 'sap/ui/model/json/JSONModel', 'sap
         this._show(d, f.resumeText)
         this.model.setProperty('/tab', 'skills')
         this.model.setProperty('/preview', null)
+      } catch (err) {
+        MessageBox.error(err.message)
+      } finally {
+        this.model.setProperty('/busy', false)
+      }
+    },
+
+    async onApplyBetter() {
+      const j = this.model.getProperty('/j')
+      this.model.setProperty('/busy', true)
+      try {
+        const d = await this._call('/intake/applyToJob', { applicationID: j.applicationID, jobID: j.betterJobID })
+        this._show(d)
+        this.model.setProperty('/tab', 'skills')
+        MessageToast.show(`Applied for ${d.jobTitle} with the same CV · ${d.matchScore}/100`)
       } catch (err) {
         MessageBox.error(err.message)
       } finally {

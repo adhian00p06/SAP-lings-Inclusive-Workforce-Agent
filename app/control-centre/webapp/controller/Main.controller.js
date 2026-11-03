@@ -35,11 +35,11 @@ sap.ui.define(['sap/ui/core/mvc/Controller', 'sap/ui/model/json/JSONModel', 'sap
     },
 
     async _call(path, opts = {}) {
-            const send = (auth) => fetch(path, { credentials: 'same-origin', ...opts, headers: Object.assign({ 'Content-Type': 'application/json' }, auth ? { Authorization: 'Basic ' + btoa('leader:leader') } : {}) })
+      const send = (auth) => fetch(path, { credentials: 'same-origin', ...opts, headers: Object.assign({ 'Content-Type': 'application/json' }, auth ? { Authorization: 'Basic ' + btoa('leader:leader') } : {}) })
       let r = await send(false)
       // Demo only (mocked users): if the browser has no leader login, sign in as the demo leader automatically
       if (r.status === 401 || r.status === 403) r = await send(true)
-      if (r.status === 401 || r.status === 403) throw new Error('Please log in as leader / leader (or hradmin / hradmin).')
+      if (r.status === 401 || r.status === 403) throw new Error('Please log in as leader / leader (or hradmin / hradmin). Open /control/Settings in a new tab once to get the login prompt, then refresh.')
       const d = r.status === 204 ? {} : await r.json()
       if (!r.ok) throw new Error((d.error && d.error.message) || r.statusText)
       return d

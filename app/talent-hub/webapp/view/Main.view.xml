@@ -100,6 +100,27 @@
           </HBox>
         </VBox>
 
+        <!-- Better fit: same skills, a job they already qualify for -->
+        <VBox visible="{= !!${/j/betterJobID} }" class="thCard thBetter sapUiSmallMarginTop">
+          <HBox alignItems="Center" justifyContent="SpaceBetween" wrap="Wrap" renderType="Bare">
+            <HBox alignItems="Center" renderType="Bare">
+              <core:Icon src="sap-icon://suggestion" size="2rem" color="#188918" class="sapUiSmallMarginEnd" />
+              <VBox>
+                <Title text="{/j/betterTitle}" level="H3" wrapping="true" />
+                <Text text="{/j/betterSub}" class="thMuted sapUiTinyMarginTop" />
+              </VBox>
+            </HBox>
+            <HBox alignItems="Center" renderType="Bare" class="sapUiSmallMarginTop">
+              <VBox alignItems="Center" class="sapUiSmallMarginEnd">
+                <ObjectNumber number="{/j/betterJobScore}" unit="/ 100" state="Success" class="thBig" />
+                <Text text="{/j/betterJobTitle}" class="thMuted" />
+              </VBox>
+              <Button text="{/j/betterButton}" icon="sap-icon://paper-plane" type="Success" press=".onApplyBetter" busy="{/busy}" />
+            </HBox>
+          </HBox>
+          <Text text="{/j/betterJobReason}" class="thMuted sapUiSmallMarginTop" wrapping="true" />
+        </VBox>
+
         <Title text="What the four agents did" level="H4" class="thStepTitle" />
         <HBox wrap="Wrap" class="thTiles">
           <GenericTile header="Skills found" subheader="Agent 1" press=".onTile" frameType="OneByOne">

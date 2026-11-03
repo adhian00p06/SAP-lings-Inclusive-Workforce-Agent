@@ -2,6 +2,7 @@ const cds = require('@sap/cds')
 const pipeline = require('./pipeline')
 const { mask } = require('./lib/masker')
 const { getSettings } = require('./lib/settings')
+const { bestOtherJob } = require('./agents/inclusive-matching')
 
 const NS = 'sap.lings.matching'
 
@@ -18,7 +19,13 @@ async function journey(applicationID) {
   const notes = await SELECT.from(`${NS}.Notifications`).where({ candidate_ID: a.candidate_ID }).orderBy('createdAt desc')
   const events = await SELECT.from(`${NS}.AgentEvents`).where({ application_ID: a.ID }).orderBy('createdAt')
   const pathwayEvent = [...events].reverse().find((e) => e.event === 'pathway.created')
+  const better = await bestOtherJob(a.ID, settings)
   return {
+    betterJobID: better ? better.jobID : null,
+    betterJobTitle: better ? better.title : null,
+    betterJobScore: better ? better.score : null,
+    betterJobReason: better ? `${better.explanation} · must-have skills met: ${better.mustHaveCoverage}` : null,
+    betterJobAppliedID: better ? better.alreadyAppliedID : null,
     applicationID: a.ID,
     alias: a.alias,
     jobTitle: job.title,
@@ -68,6 +75,25 @@ module.exports = class IntakeService extends cds.ApplicationService {
     })
 
     this.on('getJourney', async (req) => (await journey(req.data.applicationID)) || req.reject(404))
+
+    // "Apply for this one instead": same candidate, same CV, new job – runs the full agent pipeline
+    this.on('applyToJob', async (req) => {
+      const { applicationID, jobID } = req.data
+      const a = await SELECT.one.from(`${NS}.Applications`).where({ ID: applicationID })
+      if (!a) return req.reject(404, 'Unknown application')
+      const job = await SELECT.one.from(`${NS}.Jobs`).columns('ID', 'title').where({ ID: jobID })
+      if (!job) return req.reject(404, 'Unknown job')
+      const existing = await SELECT.one.from(`${NS}.Applications`).columns('ID').where({ candidate_ID: a.candidate_ID, job_ID: jobID })
+      if (existing) return journey(existing.ID)
+      const newID = cds.utils.uuid()
+      await INSERT.into(`${NS}.Applications`).entries({ ID: newID, candidate_ID: a.candidate_ID, job_ID: jobID, status: 'RECEIVED' })
+      await pipeline.processApplication(newID)
+      const { matchScore } = await SELECT.one.from(`${NS}.Applications`).columns('matchScore').where({ ID: newID })
+      const { shortlistThreshold } = await getSettings()
+      if (matchScore >= shortlistThreshold)
+        await INSERT.into(`${NS}.Notifications`).entries({ candidate_ID: a.candidate_ID, message: `You've applied for ${job.title} with the same CV. Your skills score ${matchScore}/100, above the shortlist mark, so you're in front of the recruiter now.` })
+      return journey(newID)
+    })
 
     this.on('completeStep', async (req) => {
       const r = await pipeline.finishCourse(req.data.stepID)
