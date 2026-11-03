@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAP-lings Talent Hub</title>
+  <style>
+    html, body { height: 100%; margin: 0; }
+    .hero { padding: 2.5rem 1rem 1rem; max-width: 72rem; margin: 0 auto; }
+    .wrap { max-width: 72rem; margin: 0 auto; padding: 0 1rem 2rem; }
+    .step { border-radius: 1rem; background: var(--sapTile_Background, #fff); box-shadow: var(--sapContent_Shadow0); padding: 1rem 1.25rem; height: 100%; box-sizing: border-box; }
+    .stepNo { display: flex; width: 2rem; height: 2rem; border-radius: 50%; align-items: center; justify-content: center;
+              background: var(--sapButton_Emphasized_Background, #0070f2); color: #fff; font-weight: bold; margin-bottom: .5rem; }
+    .muted { color: var(--sapContent_LabelColor); }
+    .heroTitle .sapMTitle, .heroTitle { font-size: 2.25rem !important; line-height: 1.2 !important; }
+    .roleCard { display: flex; flex-direction: column; }
+    .roleCard .muted { flex: 1; }
+    .roleFoot { margin-top: 1rem; }
+    .roleIcon { color: var(--sapButton_Emphasized_Background, #0070f2) !important; }
+  </style>
+  <script
+    id="sap-ui-bootstrap"
+    src="https://ui5.sap.com/resources/sap-ui-core.js"
+    data-sap-ui-theme="sap_horizon"
+    data-sap-ui-libs="sap.m,sap.ui.layout"
+    data-sap-ui-compat-version="edge"
+    data-sap-ui-async="true"
+    data-sap-ui-on-init="module:saplings/home"
+    data-sap-ui-resource-roots='{ "saplings": "./" }'
+  ></script>
+</head>
+<body class="sapUiBody" id="content"></body>
+</html>

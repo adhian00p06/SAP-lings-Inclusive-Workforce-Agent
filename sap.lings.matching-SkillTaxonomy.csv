@@ -1,0 +1,29 @@
+skill;family;synonyms
+React;frontend;ReactJS|React.js|Next.js
+JavaScript;frontend;TypeScript|ES6
+Node.js;backend;Node|NodeJS|Express
+Java;backend;Spring Boot|Spring|J2EE
+SQL;database;PostgreSQL|MySQL|SQLite|T-SQL|SQL queries|SQL reports
+SAP HANA;database;HANA|HANA Cloud|SAP HANA Cloud
+REST APIs;api;REST|RESTful|OData|OData services|APIs
+Docker;devops;containers|Kubernetes|Podman
+Git;tools;GitHub|GitLab|Bitbucket
+Software Testing;quality;unit tests|Jest|Mocha|test automation|automated tests
+Python;data;pandas|NumPy|Jupyter
+Statistics;data;regression|hypothesis testing|statistical
+Machine Learning;data;ML|scikit-learn|deep learning
+Data Visualization;bi;Tableau|Power BI|dashboards|data visualisation
+Excel;bi;spreadsheets|Excel dashboards
+SAP Analytics Cloud;bi;SAC|Analytics Cloud stories
+SAP CAP;sap-dev;CAP|Cloud Application Programming|CDS models
+ABAP;sap-dev;RAP|ABAP RESTful
+SAP Fiori / UI5;sap-ui;Fiori|SAPUI5|UI5|Fiori elements|Fiori launchpad
+Cloud Foundry;cloud;SAP BTP|BTP|Kyma
+Stakeholder Management;people;stakeholders|business teams|client communication
+Mentoring & Training;people;mentoring|mentors|mentored|teaching|trainer
+Scheduling & Coordination;people;scheduling|coordination|coordinated
+Crisis Management;people;crisis|incident handling
+Customer Service;people;customer support|customer service
+Inventory Management;operations;inventory|stock management
+Bookkeeping;finance;bookkeeping|ledger|accounts
+Budgeting;finance;budget|budgets|budgeting

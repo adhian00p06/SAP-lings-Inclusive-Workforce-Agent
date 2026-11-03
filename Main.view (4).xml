@@ -1,0 +1,224 @@
+<mvc:View controllerName="saplings.talenthub.controller.Main"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:f="sap.ui.layout.form" xmlns:l="sap.ui.layout" xmlns:core="sap.ui.core"
+  displayBlock="true" height="100%">
+  <App id="app">
+  <Page title="Talent Hub · apply as a candidate">
+    <headerContent>
+      <Button icon="sap-icon://home" text="Home" type="Transparent" press=".onHome" />
+      <Button icon="sap-icon://refresh" text="Start again" type="Transparent" visible="{= !!${/j} }" press=".onReset" />
+    </headerContent>
+    <content>
+    <VBox class="thWrap">
+
+      <!-- ═════════════ SCREEN 1 · APPLY ═════════════ -->
+      <VBox visible="{= !${/j} }">
+        <Title text="Apply once. Get judged on your skills." level="H2" wrapping="true" class="thH1" />
+        <Text class="thLead sapUiTinyMarginTop" text="Pick an example person or paste your own CV. Four AI agents will build your skills passport, hide anything that could cause bias, score you fairly and plan the fastest way to get shortlisted." />
+
+        <Title text="1 · Who is applying?" level="H4" class="thStepTitle" />
+        <HBox wrap="Wrap" items="{/people}">
+          <VBox class="thCard thPerson">
+            <customData><core:CustomData key="selected" value="{= ${key} === ${/selected} ? 'true' : 'false' }" writeToDom="true" /></customData>
+            <HBox alignItems="Center">
+              <Avatar initials="{initials}" displaySize="S" backgroundColor="{color}" class="sapUiSmallMarginEnd" />
+              <VBox>
+                <Title text="{name}" level="H5" />
+                <Text text="{tagline}" class="thMuted" />
+              </VBox>
+            </HBox>
+            <Text text="{story}" class="thPersonStory" />
+            <Button text="{button}" press=".onPick" width="100%" type="{= ${key} === ${/selected} ? 'Emphasized' : 'Default' }" />
+          </VBox>
+        </HBox>
+
+        <Title text="2 · Check the application" level="H4" class="thStepTitle" />
+        <VBox class="thCard">
+          <f:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanXL="2" labelSpanL="2" labelSpanM="3" columnsXL="1" columnsL="1" columnsM="1">
+            <Label text="Job" required="true" />
+            <Select items="{/jobs}" selectedKey="{/form/jobID}" width="100%">
+              <core:Item key="{ID}" text="{title}" />
+            </Select>
+            <Label text="Full name" /><Input value="{/form/fullName}" placeholder="Used only to hide your name from the text" />
+            <Label text="Your CV" required="true" />
+            <TextArea value="{/form/resumeText}" rows="7" width="100%" growing="true" growingMaxLines="14"
+              placeholder="Paste anything: a CV, a LinkedIn summary, projects you built, what you did during a career break…" />
+          </f:SimpleForm>
+
+          <Panel expandable="true" expanded="false" headerText="Personal details (optional) · recruiters will never see these" class="sapUiTinyMarginTop">
+            <f:SimpleForm editable="true" layout="ResponsiveGridLayout" columnsXL="2" columnsL="2" columnsM="1" labelSpanXL="4" labelSpanL="4" labelSpanM="4">
+              <Label text="Email" /><Input value="{/form/email}" type="Email" />
+              <Label text="Age" /><Input value="{/form/age}" type="Number" />
+              <Label text="Gender" /><Input value="{/form/gender}" />
+              <Label text="City" /><Input value="{/form/city}" />
+              <Label text="College" /><Input value="{/form/college}" />
+              <Label text="Highest qualification" /><Input value="{/form/highestDegree}" />
+              <Label text="Career break (months)" /><Input value="{/form/careerGapMonths}" type="Number" />
+            </f:SimpleForm>
+          </Panel>
+          <Panel expandable="true" expanded="false" headerText="How you like to learn (optional) · used to plan courses that fit your life">
+            <f:SimpleForm editable="true" layout="ResponsiveGridLayout" columnsXL="3" columnsL="3" columnsM="1" labelSpanXL="5" labelSpanL="5" labelSpanM="4">
+              <Label text="Hours per week" /><StepInput value="{/form/hoursPerWeek}" min="1" max="40" />
+              <Label text="Phone only" /><Switch state="{/form/mobileOnly}" customTextOn="Yes" customTextOff="No" />
+              <Label text="Language" />
+              <Select selectedKey="{/form/preferredLanguage}">
+                <core:Item key="English" text="English" /><core:Item key="Hindi" text="Hindi" />
+              </Select>
+            </f:SimpleForm>
+          </Panel>
+
+          <HBox justifyContent="End" wrap="Wrap" class="sapUiSmallMarginTop">
+            <Button text="Preview what gets hidden" icon="sap-icon://hide" press=".onPreview" class="sapUiTinyMarginEnd sapUiTinyMarginBottom" />
+            <Button text="Submit application" icon="sap-icon://paper-plane" type="Emphasized" press=".onSubmit" busy="{/busy}" class="sapUiTinyMarginBottom" />
+          </HBox>
+        </VBox>
+
+        <VBox visible="{= !!${/preview} }" class="thCard sapUiSmallMarginTop">
+          <Title text="Preview: this is what a recruiter would read" level="H5" class="sapUiTinyMarginBottom" />
+          <FormattedText htmlText="{/preview/html}" />
+          <MessageStrip type="Success" showIcon="true" text="{/preview/shield}" class="sapUiSmallMarginTop" />
+        </VBox>
+      </VBox>
+
+      <!-- ═════════════ SCREEN 2 · RESULTS ═════════════ -->
+      <VBox visible="{= !!${/j} }">
+        <MessageStrip visible="{= !!${/j/latestNotification} }" type="Success" showIcon="true" text="{/j/latestNotification}" class="sapUiSmallMarginBottom" />
+
+        <VBox class="thCard">
+          <HBox class="thHero" renderType="Bare">
+            <VBox>
+              <Text text="{/j/jobTitle}" class="thMuted" />
+              <Title text="{/j/headline}" level="H2" wrapping="true" class="thH1" />
+              <Text text="{/j/subline}" class="thMuted sapUiTinyMarginTop" />
+            </VBox>
+            <VBox class="thHeroScore">
+              <HBox justifyContent="End" alignItems="Baseline">
+                <ObjectNumber number="{/j/matchScore}" state="{/j/state}" class="thBig" />
+                <Text text=" / 100 skills match" class="thMuted sapUiTinyMarginBegin" />
+              </HBox>
+              <ProgressIndicator percentValue="{/j/matchScore}" displayValue="shortlist at {/j/shortlistThreshold}" state="{/j/state}" />
+            </VBox>
+          </HBox>
+        </VBox>
+
+        <Title text="What the four agents did" level="H4" class="thStepTitle" />
+        <HBox wrap="Wrap" class="thTiles">
+          <GenericTile header="Skills found" subheader="Agent 1" press=".onTile" frameType="OneByOne">
+            <customData><core:CustomData key="tab" value="skills" /></customData>
+            <TileContent footer="{/j/tileSkillsFooter}"><NumericContent value="{= ${/j/passport}.length }" icon="sap-icon://badge" withMargin="false" /></TileContent>
+          </GenericTile>
+          <GenericTile header="Details hidden" subheader="Agent 3" press=".onTile" frameType="OneByOne">
+            <customData><core:CustomData key="tab" value="recruiter" /></customData>
+            <TileContent footer="personal details"><NumericContent value="{/j/piiRemovedCount}" icon="sap-icon://hide" withMargin="false" /></TileContent>
+          </GenericTile>
+          <GenericTile header="Fairness check" subheader="Agent 3" press=".onTile" frameType="OneByOne">
+            <customData><core:CustomData key="tab" value="fairness" /></customData>
+            <TileContent footer="{/j/tileFairFooter}"><NumericContent value="{/j/tileFairValue}" valueColor="{= ${/j/fairnessStatus} === 'PASSED' ? 'Good' : 'Error' }" icon="sap-icon://shield" withMargin="false" /></TileContent>
+          </GenericTile>
+          <GenericTile header="Learning plan" subheader="Agent 2" press=".onTile" frameType="OneByOne">
+            <customData><core:CustomData key="tab" value="plan" /></customData>
+            <TileContent footer="{/j/tilePlanFooter}"><NumericContent value="{/j/tilePlanValue}" scale="{/j/tilePlanScale}" icon="sap-icon://learning-assistant" withMargin="false" /></TileContent>
+          </GenericTile>
+        </HBox>
+
+        <IconTabBar selectedKey="{/tab}" expandable="false" headerMode="Inline" class="sapUiResponsiveContentPadding" headerBackgroundDesign="Transparent" backgroundDesign="Transparent">
+          <items>
+            <!-- Skills -->
+            <IconTabFilter key="skills" text="Your skills" icon="sap-icon://badge">
+              <Text class="thSectionNote" text="{/j/passportNote}" />
+              <Table items="{/j/passport}">
+                <columns>
+                  <Column width="12rem"><Text text="Skill" /></Column>
+                  <Column width="10rem"><Text text="How it's proven" /></Column>
+                  <Column width="9rem"><Text text="Counts for" /></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Evidence (personal details hidden)" /></Column>
+                </columns>
+                <ColumnListItem>
+                  <Text text="{skill}" />
+                  <ObjectStatus text="{sourceLabel}" state="{sourceState}" inverted="true" />
+                  <ProgressIndicator percentValue="{pct}" displayValue="{pct}%" state="{numState}" />
+                  <Text text="{evidence}" maxLines="2" />
+                </ColumnListItem>
+              </Table>
+            </IconTabFilter>
+
+            <!-- Recruiter view -->
+            <IconTabFilter key="recruiter" text="What recruiters see" icon="sap-icon://hide">
+              <l:Grid defaultSpan="XL6 L6 M12 S12" class="thCompare" hSpacing="1" vSpacing="1">
+                <VBox class="thCard">
+                  <Title text="What you wrote" level="H5" class="sapUiTinyMarginBottom" />
+                  <Text text="{/j/raw}" class="thRaw" />
+                </VBox>
+                <VBox class="thCard">
+                  <Title text="What the recruiter reads, as {/j/alias}" level="H5" class="sapUiTinyMarginBottom" />
+                  <FormattedText htmlText="{/j/html}" />
+                  <Title text="Why this score" level="H6" class="sapUiSmallMarginTop sapUiTinyMarginBottom" />
+                  <Text text="{/j/matchExplanation}" />
+                </VBox>
+              </l:Grid>
+              <Title text="Hidden from the recruiter" level="H6" class="sapUiSmallMarginTop sapUiTinyMarginBottom" />
+              <HBox wrap="Wrap" items="{/j/shieldItems}">
+                <ObjectStatus text="{label}" icon="sap-icon://hide" state="Information" inverted="true" class="thChip" />
+              </HBox>
+            </IconTabFilter>
+
+            <!-- Fairness -->
+            <IconTabFilter key="fairness" text="Fairness check" icon="sap-icon://shield">
+              <MessageStrip type="{= ${/j/fairnessStatus} === 'PASSED' ? 'Success' : 'Error' }" showIcon="true" text="{/j/fairnessSummary}" class="sapUiSmallMarginBottom" />
+              <Text class="thSectionNote" text="We re-scored your exact CV six times, each time pretending you had a different background. If the score moved, the system would be biased." />
+              <Table items="{/j/fairness}">
+                <columns>
+                  <Column><Text text="Same CV, but pretending the person…" /></Column>
+                  <Column width="7rem" hAlign="End"><Text text="Score" /></Column>
+                  <Column width="9rem" hAlign="End"><Text text="Difference" /></Column>
+                </columns>
+                <ColumnListItem>
+                  <Text text="{variant}" />
+                  <ObjectNumber number="{score}" />
+                  <ObjectStatus text="{= ${delta} === 0 ? 'No change' : ${delta} }" icon="{= ${delta} === 0 ? 'sap-icon://accept' : 'sap-icon://alert' }" state="{= ${delta} === 0 ? 'Success' : 'Error' }" />
+                </ColumnListItem>
+              </Table>
+            </IconTabFilter>
+
+            <!-- Learning plan -->
+            <IconTabFilter key="plan" text="Learning plan" icon="sap-icon://learning-assistant">
+              <MessageStrip type="{/j/pathwayState}" showIcon="true" text="{/j/pathwayHeadline}" class="sapUiSmallMarginBottom" />
+              <Text class="thSectionNote" text="Courses tagged 'Fastest route' are the fewest hours that get you over the shortlist mark. When you finish one, your skills passport and score update straight away." />
+              <Table items="{/j/pathway}" noDataText="Nothing to learn for this job. You already have every skill it asks for.">
+                <columns>
+                  <Column width="9rem"><Text text="" /></Column>
+                  <Column width="10rem"><Text text="Skill" /></Column>
+                  <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Course" /></Column>
+                  <Column width="5rem" hAlign="End"><Text text="Time" /></Column>
+                  <Column width="8rem" hAlign="End"><Text text="Your score after" /></Column>
+                  <Column width="9.5rem" hAlign="End"><Text text="" /></Column>
+                </columns>
+                <ColumnListItem>
+                  <ObjectStatus text="{= ${inMinimumPath} ? 'Fastest route' : 'Optional' }" state="{= ${inMinimumPath} ? 'Information' : 'None' }" inverted="{inMinimumPath}" />
+                  <Text text="{skill}" />
+                  <VBox>
+                    <Text text="{course}" />
+                    <Text text="{provider} · {format} · {language} · {cost}" class="thMuted" />
+                  </VBox>
+                  <Text text="{hours} h" />
+                  <ObjectStatus text="{= ${scoreAfterStep} + (${reachesShortlist} ? ' · shortlisted' : '') }" state="{= ${reachesShortlist} ? 'Success' : 'None' }" />
+                  <Button text="{= ${status} === 'DONE' ? 'Completed' : 'I finished this' }" icon="{= ${status} === 'DONE' ? 'sap-icon://accept' : '' }"
+                    enabled="{= ${status} !== 'DONE' }" press=".onComplete" type="{= ${inMinimumPath} ? 'Emphasized' : 'Default' }" />
+                </ColumnListItem>
+              </Table>
+            </IconTabFilter>
+
+            <!-- Behind the scenes -->
+            <IconTabFilter key="events" text="Behind the scenes" icon="sap-icon://process">
+              <Text class="thSectionNote" text="Each step is one agent handing work to the next. In production these hand-offs travel over SAP Event Mesh." />
+              <List items="{/j/events}" showSeparators="Inner">
+                <StandardListItem title="{title}" description="{details}" icon="{icon}" wrapping="true" />
+              </List>
+            </IconTabFilter>
+          </items>
+        </IconTabBar>
+      </VBox>
+    </VBox>
+    </content>
+  </Page>
+  </App>
+</mvc:View>

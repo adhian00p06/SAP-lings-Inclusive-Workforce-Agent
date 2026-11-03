@@ -1,0 +1,67 @@
+{
+  "_version": "1.65.0",
+  "sap.app": {
+    "id": "saplings.recruiterdashboard",
+    "type": "application",
+    "title": "Inclusive Matching – Recruiter Dashboard",
+    "description": "Anonymised, skills-first candidate ranking",
+    "applicationVersion": { "version": "1.0.0" },
+    "dataSources": {
+      "mainService": {
+        "uri": "/recruiter/",
+        "type": "OData",
+        "settings": { "odataVersion": "4.0" }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": { "desktop": true, "tablet": true, "phone": true }
+  },
+  "sap.ui5": {
+    "flexEnabled": true,
+    "dependencies": {
+      "minUI5Version": "1.120.0",
+      "libs": { "sap.m": {}, "sap.ui.core": {}, "sap.fe.templates": {} }
+    },
+    "models": {
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": { "operationMode": "Server", "autoExpandSelect": true, "earlyRequests": true }
+      }
+    },
+    "routing": {
+      "config": {},
+      "routes": [
+        { "pattern": ":?query:", "name": "ApplicationsList", "target": "ApplicationsList" },
+        { "pattern": "Applications({key}):?query:", "name": "ApplicationsObjectPage", "target": "ApplicationsObjectPage" }
+      ],
+      "targets": {
+        "ApplicationsList": {
+          "type": "Component",
+          "id": "ApplicationsList",
+          "name": "sap.fe.templates.ListReport",
+          "options": {
+            "settings": {
+              "contextPath": "/Applications",
+              "variantManagement": "Page",
+              "initialLoad": "Enabled",
+              "navigation": { "Applications": { "detail": { "route": "ApplicationsObjectPage" } } },
+              "controlConfiguration": {
+                "@com.sap.vocabularies.UI.v1.LineItem": { "tableSettings": { "type": "ResponsiveTable", "selectionMode": "Single" } }
+              }
+            }
+          }
+        },
+        "ApplicationsObjectPage": {
+          "type": "Component",
+          "id": "ApplicationsObjectPage",
+          "name": "sap.fe.templates.ObjectPage",
+          "options": { "settings": { "editableHeaderContent": false, "contextPath": "/Applications" } }
+        }
+      }
+    }
+  },
+  "sap.fiori": { "registrationIds": [], "archeType": "transactional" }
+}

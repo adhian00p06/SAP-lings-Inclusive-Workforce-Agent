@@ -1,0 +1,66 @@
+{
+  "name": "saplings-talent-hub",
+  "version": "1.0.0",
+  "description": "SAP-lings Talent Hub \u2013 4 cooperating agents (Skills Discovery, Learning Pathway, Inclusive Matching, Operational Readiness) on SAP CAP + Fiori + SAP GenAI Hub",
+  "scripts": {
+    "start": "cds-serve",
+    "watch": "cds watch",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "license": "UNLICENSED",
+  "devDependencies": {
+    "@cap-js/cds-test": "^1.0.2",
+    "@sap/cds-dk": "^10.2.0"
+  },
+  "dependencies": {
+    "@cap-js/sqlite": "^3.1.2",
+    "@sap-ai-sdk/orchestration": "^2.17.0",
+    "@sap/cds": "^10.2.2",
+    "dotenv": "^18.0.9",
+    "express": "^4.22.3"
+  },
+  "private": true,
+  "cds": {
+    "requires": {
+      "db": {
+        "kind": "sqlite",
+        "credentials": {
+          "url": ":memory:"
+        }
+      },
+      "[production]": {
+        "db": "hana",
+        "auth": "xsuaa"
+      },
+      "auth": {
+        "kind": "mocked",
+        "users": {
+          "recruiter": {
+            "password": "recruiter",
+            "roles": [
+              "Recruiter"
+            ]
+          },
+          "leader": {
+            "password": "leader",
+            "roles": [
+              "Leadership"
+            ]
+          },
+          "hradmin": {
+            "password": "hradmin",
+            "roles": [
+              "HRAdmin",
+              "Recruiter",
+              "Leadership"
+            ]
+          },
+          "candidate": {
+            "password": "candidate",
+            "roles": []
+          }
+        }
+      }
+    }
+  }
+}

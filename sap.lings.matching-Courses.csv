@@ -1,0 +1,24 @@
+ID;title;provider;skill;hours;format;mobileFriendly;language;cost
+b01612d5-1cab-5eba-a616-57cdcc574288;React fundamentals – build a SPA;Open course;React;10;Hands-on;true;English;Free
+90bc732a-e123-53f6-b422-34f7705d0498;React in Hindi – components & hooks;Open course;React;12;Video;true;Hindi;Free
+23ca26ff-f288-5aec-bebe-66ddf8cb7356;Node.js & Express APIs;Open course;Node.js;8;Hands-on;false;English;Free
+e2a3c6f7-c10a-5741-bd79-af29a3c60b41;Node.js basics (mobile-friendly);Open course;Node.js;10;Video;true;English;Free
+30bdf75b-aff5-59cc-8359-355bcbe18c75;SQL for analysts;Open course;SQL;6;Hands-on;true;English;Free
+07e0fe4c-9c75-5b25-92bc-c4f77c25cd34;SQL in Hindi;Open course;SQL;8;Video;true;Hindi;Free
+84bb178e-c32b-5547-b762-1e60f7a6e642;Designing REST APIs;Open course;REST APIs;4;Text;true;English;Free
+2251664a-eeb7-56e5-8de3-7ae6446c52f8;Docker essentials;Open course;Docker;6;Hands-on;false;English;Free
+1011f2d7-1894-5811-86eb-c76c752bd16f;Containers on your phone: Docker concepts;Open course;Docker;5;Video;true;English;Free
+d7e192d3-e727-5e6d-a65d-0bbd6ad63eb0;Git & GitHub in a weekend;Open course;Git;3;Hands-on;true;English;Free
+4fd891d4-29ce-5f11-9a5c-c1bbc08e64e0;Unit testing with Jest;Open course;Software Testing;4;Hands-on;true;English;Free
+be03d7ee-6cd2-5f16-86c8-6fd29027054d;Python & pandas for data analysis;Open course;Python;12;Hands-on;true;English;Free
+fbf64370-95a9-596e-a1fa-33757ecc6384;Python for data in Hindi;Open course;Python;14;Video;true;Hindi;Free
+dcd823d6-c0ec-5bae-bd7b-7415bbdff167;Practical statistics;Open course;Statistics;8;Video;true;English;Free
+309d6ed6-b34b-5374-8897-d8298e066664;Dashboards that tell a story;Open course;Data Visualization;6;Hands-on;true;English;Free
+9adb4fc8-a0e4-5324-9d16-a8a81441d6c2;Excel for business analysis;Open course;Excel;4;Video;true;English;Free
+f868afa5-9427-5e7b-90c7-891a3cbaf8c9;SAP Analytics Cloud – getting started;SAP Learning;SAP Analytics Cloud;6;Hands-on;false;English;Free
+d719ff68-abd8-5ebd-a52d-3bad12d25f4e;Working with business stakeholders;Open course;Stakeholder Management;3;Video;true;English;Free
+a7390882-b169-573e-add6-9f08237a1998;Build full-stack apps with SAP CAP;SAP Learning;SAP CAP;12;Hands-on;false;English;Free
+7f92a8e5-375f-5931-9039-6775f00840cf;JavaScript – the modern essentials;Open course;JavaScript;8;Hands-on;true;English;Free
+18d0db0c-d94f-5562-b46f-8178a0df60ea;SAP Fiori elements & UI5 basics;SAP Learning;SAP Fiori / UI5;10;Hands-on;false;English;Free
+c224fb24-4d8d-5031-afd4-476b1d35e0a4;SAP HANA Cloud for developers;SAP Learning;SAP HANA;6;Hands-on;false;English;Free
+b334ec9a-9611-53a3-a351-46980adb879d;Deploying to SAP BTP Cloud Foundry;SAP Learning;Cloud Foundry;4;Hands-on;false;English;Free

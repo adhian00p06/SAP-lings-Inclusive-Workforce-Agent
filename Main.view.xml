@@ -1,0 +1,173 @@
+<mvc:View controllerName="saplings.controlcentre.controller.Main"
+  xmlns:mvc="sap.ui.core.mvc" xmlns="sap.m" xmlns:l="sap.ui.layout" xmlns:core="sap.ui.core"
+  displayBlock="true" height="100%">
+  <App id="app">
+  <Page title="Control Centre · leadership &amp; HR">
+    <headerContent>
+      <Button icon="sap-icon://home" text="Home" type="Transparent" press=".onHome" />
+      <Button icon="sap-icon://refresh" text="Refresh" type="Transparent" press=".onRefresh" />
+    </headerContent>
+    <content>
+    <VBox class="thWrap">
+      <IconTabBar selectedKey="{/tab}" expandable="false" headerMode="Inline" headerBackgroundDesign="Transparent" backgroundDesign="Transparent" class="sapUiNoContentPadding">
+        <items>
+          <!-- ═══ BUSINESS IMPACT (Agent 4) ═══ -->
+          <IconTabFilter key="impact" text="Business impact" icon="sap-icon://business-objects-experience">
+            <Title text="What would the old hiring filters have cost us?" level="H2" wrapping="true" class="thH1 sapUiSmallMarginTop" />
+            <Text class="thLead sapUiTinyMarginTop sapUiSmallMarginBottom" text="Agent 4 compares skills-first hiring with the usual filters (degree required, top college only, no career breaks) and joins the result with project data from S/4HANA (sample data). When old filters reject every qualified person, the role stays open longer and the project slips." />
+
+            <HBox wrap="Wrap" class="ccKpis">
+              <GenericTile header="Project delay avoided" subheader="by hiring on skills" frameType="OneByOne">
+                <TileContent footer="₹ lakh"><NumericContent value="{/r/totals/costL}" valueColor="Good" icon="sap-icon://lateness" withMargin="false" /></TileContent>
+              </GenericTile>
+              <GenericTile header="Extra qualified people" subheader="old filters reject them" frameType="OneByOne">
+                <TileContent footer="candidates"><NumericContent value="{/r/totals/poolWidenedBy}" valueColor="Good" icon="sap-icon://group" withMargin="false" /></TileContent>
+              </GenericTile>
+              <GenericTile header="Saved by hiring now" subheader="and training, vs waiting" frameType="OneByOne">
+                <TileContent footer="₹ lakh"><NumericContent value="{/r/totals/hireNowL}" valueColor="Good" icon="sap-icon://learning-assistant" withMargin="false" /></TileContent>
+              </GenericTile>
+              <GenericTile header="Projects at risk" subheader="nobody qualified yet" frameType="OneByOne">
+                <TileContent footer="projects"><NumericContent value="{/r/totals/rolesAtRisk}" valueColor="{= ${/r/totals/rolesAtRisk} > 0 ? 'Error' : 'Good' }" icon="sap-icon://alert" withMargin="false" /></TileContent>
+              </GenericTile>
+            </HBox>
+
+            <VBox class="thCard sapUiSmallMarginBottom">
+              <Title text="Try it: which old filters should we compare against?" level="H5" class="sapUiTinyMarginBottom" />
+              <HBox class="ccSim" renderType="Bare">
+                <HBox alignItems="Center"><Switch state="{/s/traditionalRequiresDegree}" change=".onSimulate" /><Text text="Degree required" /></HBox>
+                <HBox alignItems="Center"><Switch state="{/s/traditionalTopTierOnly}" change=".onSimulate" /><Text text="Top-tier college only" /></HBox>
+                <HBox alignItems="Center"><Text text="Reject career breaks over" /><StepInput value="{/s/traditionalMaxGapMonths}" min="0" max="240" step="6" width="8rem" change=".onSimulate" /><Text text="months" /></HBox>
+                <HBox alignItems="Center"><Text text="A role left open costs" /><StepInput value="{/s/extraDaysIfFiltered}" min="0" max="365" step="5" width="8rem" change=".onSimulate" /><Text text="extra days" /></HBox>
+              </HBox>
+            </VBox>
+
+            <l:Grid defaultSpan="XL4 L4 M6 S12" hSpacing="1" vSpacing="1" content="{/r/rows}">
+              <VBox class="thCard ccProject">
+                <HBox justifyContent="SpaceBetween" alignItems="Start">
+                  <VBox>
+                    <Title text="{project}" level="H5" wrapping="true" />
+                    <Text text="Waiting for: {role}" class="thMuted" />
+                  </VBox>
+                  <ObjectStatus text="{riskLabel}" state="{riskState}" inverted="true" />
+                </HBox>
+                <HBox class="ccVs" renderType="Bare">
+                  <VBox><Text text="{qualifiedBlind}" class="ccVsNum" /><Text text="qualified on skills" class="ccHelp" /></VBox>
+                  <VBox><Text text="{qualifiedTraditional}" class="ccVsNum" /><Text text="would pass old filters" class="ccHelp" /></VBox>
+                  <VBox><Text text="{costLabel}" class="ccVsNum" /><Text text="delay avoided" class="ccHelp" /></VBox>
+                </HBox>
+                <VBox class="sapUiTinyMarginBottom">
+                  <Text text="Best match: {bestCandidate} (score {bestScore})" />
+                  <Text text="Hire now and train: {hireNowLabel} · Wait for someone else: {waitLabel}" class="thMuted sapUiTinyMarginTop" />
+                </VBox>
+                <Text text="{insight}" class="ccHelp" />
+              </VBox>
+            </l:Grid>
+            <Text class="ccHelp sapUiSmallMarginTop" text="How it's calculated: delay avoided = extra days the role stays open × project value per day × share of the project blocked. Hire now = training time from Agent 2's learning plan at reduced productivity." />
+          </IconTabFilter>
+
+          <!-- ═══ HIRING RULES ═══ -->
+          <IconTabFilter key="rules" text="Hiring rules" icon="sap-icon://action-settings">
+            <Title text="Hiring rules" level="H2" wrapping="true" class="thH1 sapUiSmallMarginTop" />
+            <Text class="thLead sapUiTinyMarginTop sapUiSmallMarginBottom" text="Change how the agents behave, no code needed. Saving re-checks every application with the new rules." />
+            <l:Grid defaultSpan="XL4 L4 M12 S12" hSpacing="1" vSpacing="1">
+              <VBox class="thCard">
+                <Title text="Shortlisting" level="H5" />
+                <HBox class="ccRow" justifyContent="SpaceBetween" alignItems="Center">
+                  <VBox><Text text="Shortlist mark" /><Text text="Score needed to be shortlisted" class="ccHelp" /></VBox>
+                  <StepInput value="{/s/shortlistThreshold}" min="1" max="100" width="8rem" />
+                </HBox>
+                <HBox class="ccRow" justifyContent="SpaceBetween" alignItems="Center">
+                  <VBox><Text text="'Close' mark" /><Text text="Scores above this show amber" class="ccHelp" /></VBox>
+                  <StepInput value="{/s/amberThreshold}" min="0" max="100" width="8rem" />
+                </HBox>
+                <HBox class="ccRow" justifyContent="SpaceBetween" alignItems="Center">
+                  <VBox><Text text="Related skill counts" /><Text text="e.g. Java when the job asks for Node.js (0 = nothing, 1 = full)" class="ccHelp" /></VBox>
+                  <StepInput value="{/s/relatedSkillCredit}" min="0" max="1" step="0.1" displayValuePrecision="1" width="8rem" />
+                </HBox>
+                <HBox class="ccRow" justifyContent="SpaceBetween" alignItems="Center">
+                  <VBox><Text text="Strong proof counts more" /><Text text="A project beats 'familiar with'" class="ccHelp" /></VBox>
+                  <Switch state="{/s/useEvidenceStrength}" />
+                </HBox>
+              </VBox>
+              <VBox class="thCard">
+                <Title text="What recruiters can't see" level="H5" />
+                <Text class="ccHelp sapUiTinyMarginBottom" text="Turn one off only when a job legally needs it (e.g. a CA must show their qualification). Scores never use these details either way." />
+                <HBox class="ccRow" justifyContent="SpaceBetween" alignItems="Center"><Text text="Name and contact details" /><Switch state="{/s/hideNameContact}" /></HBox>
+                <HBox class="ccRow" justifyContent="SpaceBetween" alignItems="Center"><Text text="Age and family" /><Switch state="{/s/hideAgeFamily}" /></HBox>
+                <HBox class="ccRow" justifyContent="SpaceBetween" alignItems="Center"><Text text="Gender" /><Switch state="{/s/hideGender}" /></HBox>
+                <HBox class="ccRow" justifyContent="SpaceBetween" alignItems="Center"><Text text="City" /><Switch state="{/s/hideLocation}" /></HBox>
+                <HBox class="ccRow" justifyContent="SpaceBetween" alignItems="Center"><Text text="College" /><Switch state="{/s/hideInstitution}" /></HBox>
+                <HBox class="ccRow" justifyContent="SpaceBetween" alignItems="Center"><Text text="Degree and grades" /><Switch state="{/s/hideCredentials}" /></HBox>
+                <HBox class="ccRow" justifyContent="SpaceBetween" alignItems="Center"><Text text="Dates and career breaks" /><Switch state="{/s/hideDatesAndGaps}" /></HBox>
+              </VBox>
+              <VBox class="thCard">
+                <Title text="Business assumptions (Agent 4)" level="H5" />
+                <HBox class="ccRow" justifyContent="SpaceBetween" alignItems="Center">
+                  <VBox><Text text="Productivity while training" /><Text text="0.5 = a new hire does half a normal day's work while learning" class="ccHelp" /></VBox>
+                  <StepInput value="{/s/rampUpProductivity}" min="0" max="1" step="0.1" displayValuePrecision="1" width="8rem" />
+                </HBox>
+                <Text class="ccHelp sapUiSmallMarginTop" text="The old-filter switches and 'days lost' are on the Business impact tab so you can see their effect immediately." />
+              </VBox>
+            </l:Grid>
+            <HBox justifyContent="End" class="sapUiSmallMarginTop">
+              <Button text="Save and re-check all applications" icon="sap-icon://save" type="Emphasized" press=".onSaveSettings" busy="{/busy}" />
+            </HBox>
+          </IconTabFilter>
+
+          <!-- ═══ JOB-AD CHECKER ═══ -->
+          <IconTabFilter key="jobad" text="Job-ad checker" icon="sap-icon://inspection">
+            <Title text="Is this job ad putting good people off?" level="H2" wrapping="true" class="thH1 sapUiSmallMarginTop" />
+            <Text class="thLead sapUiTinyMarginTop sapUiSmallMarginBottom" text="Bias starts before anyone applies. Paste a job ad to find words that discourage women, older people, career returners or people without a degree, and get a fairer version." />
+            <l:Grid defaultSpan="XL6 L6 M12 S12" hSpacing="1" vSpacing="1">
+              <VBox class="thCard">
+                <Title text="Job ad" level="H5" class="sapUiTinyMarginBottom" />
+                <TextArea value="{/ad}" rows="9" width="100%" growing="true" />
+                <HBox justifyContent="End" class="sapUiTinyMarginTop">
+                  <Button text="Check wording" icon="sap-icon://inspection" type="Emphasized" press=".onCheckAd" />
+                </HBox>
+              </VBox>
+              <VBox class="thCard" visible="{= !!${/adResult} }">
+                <HBox justifyContent="SpaceBetween" alignItems="Center">
+                  <Title text="Inclusivity score" level="H5" />
+                  <HBox alignItems="Baseline">
+                    <ObjectNumber number="{/adResult/inclusivityScore}" state="{/adResult/state}" class="thBig" />
+                    <Text text=" / 100" class="thMuted sapUiTinyMarginBegin" />
+                  </HBox>
+                </HBox>
+                <Title text="Fairer version" level="H6" class="sapUiSmallMarginTop sapUiTinyMarginBottom" />
+                <Text text="{/adResult/fairerVersion}" />
+                <HBox justifyContent="End" class="sapUiTinyMarginTop">
+                  <Button text="Copy" icon="sap-icon://copy" press=".onCopy" class="sapUiTinyMarginEnd" />
+                  <Button text="Use it" icon="sap-icon://accept" press=".onUseFair" />
+                </HBox>
+              </VBox>
+            </l:Grid>
+            <Table items="{/adResult/issues}" visible="{= !!${/adResult} }" class="sapUiSmallMarginTop" noDataText="No biased wording found. Nice ad!">
+              <headerToolbar><OverflowToolbar><Title text="What we found ({= ${/adResult/issues}.length })" /></OverflowToolbar></headerToolbar>
+              <columns>
+                <Column width="16rem"><Text text="Phrase" /></Column>
+                <Column width="11rem"><Text text="Problem" /></Column>
+                <Column minScreenWidth="Tablet" demandPopin="true"><Text text="Why it matters" /></Column>
+              </columns>
+              <ColumnListItem>
+                <ObjectStatus text="“{phrase}”" state="Error" />
+                <ObjectStatus text="{category}" state="Warning" />
+                <Text text="{suggestion}" />
+              </ColumnListItem>
+            </Table>
+          </IconTabFilter>
+
+          <!-- ═══ ACTIVITY ═══ -->
+          <IconTabFilter key="events" text="Activity log" icon="sap-icon://process">
+            <Text class="thSectionNote sapUiSmallMarginTop" text="Every hand-off between agents, newest first. In production these events travel over SAP Event Mesh." />
+            <List items="{/events}" growing="true" growingThreshold="30" showSeparators="Inner">
+              <StandardListItem title="{title}" description="{details}" info="{time}" icon="{icon}" wrapping="true" />
+            </List>
+          </IconTabFilter>
+        </items>
+      </IconTabBar>
+    </VBox>
+    </content>
+  </Page>
+  </App>
+</mvc:View>

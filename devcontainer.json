@@ -1,0 +1,12 @@
+{
+  "name": "SAP-lings Talent Hub",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "postCreateCommand": "npm install",
+  "forwardPorts": [4004],
+  "portsAttributes": {
+    "4004": { "label": "Talent Hub", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "vscode": { "extensions": ["SAPSE.vscode-cds"] }
+  }
+}
